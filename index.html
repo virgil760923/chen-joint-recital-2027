@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>聯合演奏會節目冊</title>
+<meta name="claude:search" content="中提琴與小提琴聯合演奏會的電子節目冊，像實體冊子一樣一頁一頁翻閱，開場時冊子放到桌上。電腦上以跨頁呈現、可拖曳頁角翻頁；手機上單頁呈現，點畫面左右兩側翻頁。深炭黑背景，頁面為印刷版節目冊原稿。也可稱為翻頁電子書、flipbook、線上節目單。">
+<style>
+:root{color-scheme:dark;--night:#111213;--ivory:#EEE8DF;--copper:#C0905F;--sub:#A9A39A}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overscroll-behavior:none;background:radial-gradient(ellipse at 50% 40%,#26282B,#111213 70%) fixed,var(--night);color:var(--ivory);font:15px/1.5 "Noto Serif TC","Source Han Serif TC","Songti TC",serif;overflow:hidden;display:flex;flex-direction:column;
+ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{flex:none;padding:8px 16px 0;color:var(--sub);font-size:13px;letter-spacing:.06em;text-align:center;line-height:1.4}
+.head b{font-weight:400;color:var(--ivory)}
+@media (orientation:landscape) and (max-height:500px){.head{display:none}}
+</style>
+<header class="head"><b>陳品辰・陳品聿 聯合演奏會</b>　節目冊</header>
+
+<style>
+/* 舞台：扣掉標題與安全範圍後的可用空間；冊子大小由程式依實際空間計算 */
+.stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:14px 18px 18px;overflow:hidden}
+body.tap .stage{padding:10px 12px 14px}
+body.wide .stage{padding-inline:60px}
+.seat{position:relative;display:flex;justify-content:center}
+.frame{transition:transform .7s cubic-bezier(.4,0,.2,1)}
+.frame.still{transition:none}
+.book{width:100%;touch-action:none;-webkit-tap-highlight-color:transparent}
+body.tap .book{touch-action:manipulation}
+.page{background:#fff;overflow:hidden;will-change:transform}
+.page img{width:100%;height:100%;display:block;object-fit:cover;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.drop{opacity:0;transform-origin:50% 100%}
+.drop.in{opacity:1;animation:place 1.35s cubic-bezier(.22,.9,.24,1) both}
+@keyframes place{0%{opacity:0;transform:perspective(1400px) translate3d(0,-14%,0) rotateX(-28deg) rotateZ(-6deg) scale(.9)}40%{opacity:1}72%{transform:perspective(1400px) translate3d(0,1%,0) rotateX(3deg) rotateZ(.5deg) scale(1)}86%{transform:perspective(1400px) translate3d(0,-.4%,0) rotateX(-1deg) rotateZ(0) scale(1)}100%{transform:none}}
+.shade{position:absolute;left:50%;bottom:-3.5%;height:7%;transform:translateX(-50%);background:radial-gradient(closest-side,#000c,#0000);opacity:0;pointer-events:none;transition:opacity .6s}
+.shade.in{animation:shade 1.35s cubic-bezier(.22,.9,.24,1) both}
+@keyframes shade{0%{opacity:0;transform:translateX(-50%) scale(.35)}70%{opacity:.75;transform:translateX(-50%) scale(1.04)}100%{opacity:.6;transform:translateX(-50%) scale(1)}}
+.shade.off{animation:none;opacity:0}
+.side{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;display:none;place-items:center;border-radius:6px;color:var(--ivory);opacity:.7}
+body.wide .side{display:grid}
+.side:hover{opacity:1;background:#ffffff14}
+.side:disabled{opacity:.15;cursor:default;background:none}
+.side.l{left:8px}.side.r{right:8px}
+.side svg,.zone svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.zone{position:absolute;top:0;bottom:0;width:50%;display:grid;align-items:center;pointer-events:none;opacity:0;color:var(--ivory)}
+.zone.l{left:0;justify-items:start;padding-left:4px}.zone.r{right:0;justify-items:end;padding-right:4px}
+.zone svg{width:34px;height:34px;background:#0008;border-radius:50%;padding:6px}
+.zone.flash{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+.hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);margin:0;padding:6px 14px;border-radius:999px;background:#111213cc;font-size:13px;color:var(--ivory);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .6s}
+</style>
+<main class="stage" id="stage">
+ <button class="side l" id="prev" aria-label="上一頁" title="上一頁"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <div class="seat" id="seat"><div class="shade" id="shade"></div><div class="drop" id="drop"><div class="frame still" id="frame"><div class="book" id="book">
+  <div class="page"><img src="pages/p1.jpg" alt="封面：VIOLA &amp; VIOLIN，Joint Recital。陳品辰（中提琴）、陳品聿（小提琴）。2027.1.7 THU. 19:00 開演，新竹高中 演藝廳。"></div>
+  <div class="page"><img src="pages/p2.jpg" alt="封面背面，空白頁。"></div>
+  <div class="page"><img src="pages/p3.jpg" alt="演出資訊：VIOLA &amp; VIOLIN，Joint Recital。2027.1.7（四）THU.，18:30 入場，19:00 開演，新竹高中 演藝廳。上方為兩人合照。"></div>
+  <div class="page"><img src="pages/p4.jpg" alt="陳品聿手持小提琴的照片。"></div>
+  <div class="page"><img src="pages/p5.jpg" alt="Violin 小提琴，陳品聿。PROGRAM：I. J. S. Bach，Sonata No. 2 in A Minor for Solo Violin, BWV 1003（III. Andante、IV. Allegro）；II. H. Vieuxtemps，Violin Concerto No. 5 in A Minor, Op. 37（I. Allegro non troppo）；III. W.A. Mozart，Violin Concerto No. 4 in D Major, K. 218（I. Allegro、II. Andante cantabile、III. Rondeau）。"></div>
+  <div class="page"><img src="pages/p6.jpg" alt="陳品辰與中提琴的照片。"></div>
+  <div class="page"><img src="pages/p7.jpg" alt="Viola 中提琴，陳品辰。PROGRAM：I. J. S. Bach，Cello Suite No. 6, BWV 1012；II. F. A. Hoffmeister，Étude No. 1 for Viola；III. W. Walton，Viola Concerto（I. Andante comodo）；IV. Y. Bowen，Viola Sonata No. 1 in C minor, Op. 18（I. Allegro moderato）。"></div>
+  <div class="page"><img src="pages/p8.jpg" alt="封底：Joint Recital。2027.1.7 THU.，18:30 入場，19:00 開演，新竹高中 演藝廳。"></div>
+ </div></div></div></div>
+ <div class="zone l" id="zl"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div><div class="zone r" id="zr"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+ <button class="side r" id="next" aria-label="下一頁" title="下一頁"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+ <p class="hint" id="hint">拖曳頁角或點按頁面翻頁</p>
+</main>
+
+<script src="js/page-flip.browser.js"></script>
+<script>
+{
+const N = 8, RATIO = 260 / 190;            // 頁面高寬比（16 開 190×260 mm）
+const $ = id => document.getElementById(id);
+const stage = $('stage'), seat = $('seat'), frame = $('frame'), book = $('book'), hint = $('hint'), shade = $('shade');
+let pf = null, landscape = true, cur = 0, intent = 1, queued = 0;
+const small = Math.min(innerWidth, screen.width || innerWidth) <= 700;
+// 觸控裝置：點畫面左半邊上一頁、右半邊下一頁
+const tap = matchMedia('(pointer: coarse)').matches;
+if (tap) { document.body.classList.add('tap'); hint.textContent = '點畫面左側上一頁、右側下一頁'; }
+
+/* 依舞台實際可用空間，算出盡量大的冊子尺寸 */
+function fit() {
+  const cs = getComputedStyle(stage);
+  const aw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const ah = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  // 電腦：一律跨頁。手機／平板：橫拿跨頁、直拿單頁
+  const spread = tap ? innerWidth > innerHeight : true;
+  const w = Math.floor(spread ? Math.min(aw, ah * 2 / RATIO) : Math.min(aw, ah / RATIO));
+  frame.style.width = seat.style.width = w + 'px';
+  shade.style.width = Math.round((spread ? w / 2 : w) * .92) + 'px';
+  // 冊子下方留白不夠時不顯示提示，避免蓋住頁面
+  const free = (ah - (spread ? w / 2 : w) * RATIO) / 2 + parseFloat(cs.paddingBottom);
+  hint.hidden = free < 40;
+  return { spread, w };
+}
+// 讓翻頁元件照我們的判斷切換跨頁／單頁：它在書本寬度 < 2×minWidth 時改單頁
+function minW(f) { return f.spread ? Math.floor(f.w / 2) - 1 : Math.ceil(f.w / 2) + 1; }
+// 寬螢幕留給左右箭頭的空間（觸控裝置不顯示箭頭）
+function layout() {
+  document.body.classList.toggle('wide', !tap && innerWidth > 760);
+  const f = fit();
+  if (pf) { pf.getSettings().minWidth = minW(f); pf.update(); book.style.minWidth = '0'; }
+}
+
+function shift(at = cur) {
+  // 跨頁模式時，封面與封底單獨置中；翻頁開始時就移動，與翻頁動畫同步
+  let x = 0;
+  if (landscape && at === 0) x = -25;
+  if (landscape && at === N - 1) x = 25;
+  frame.style.transform = `translateX(${x}%)`;
+}
+function update() {
+  $('prev').disabled = cur === 0;
+  $('next').disabled = landscape ? cur >= N - 1 : cur === N - 1;
+  shift();
+  try { window.claude?.hot?.snapshot?.(() => ({ cur })); } catch (e) {}
+}
+function go(i) { if (pf) { i = Math.max(0, Math.min(N - 1, i)); intent = i >= cur ? 1 : -1; pf.flip(i); } }
+function target(dir) {
+  if (!landscape) return Math.max(0, Math.min(N - 1, cur + dir));
+  if (dir > 0) return cur === 0 ? 1 : Math.min(N - 1, (cur % 2 ? cur : cur - 1) + 2);
+  return cur === N - 1 ? N - 3 : Math.max(0, (cur % 2 ? cur : cur - 1) - 2);
+}
+function step(dir) {
+  if (!pf) return;
+  if (pf.getState() !== 'read') { queued = dir; return; }   // 翻頁中再按，等這次翻完接著翻
+  intent = dir; dir > 0 ? pf.flipNext() : pf.flipPrev();
+}
+
+function start(saved) {
+  document.body.classList.toggle('wide', !tap && innerWidth > 760);
+  const f = fit();
+  pf = new St.PageFlip(book, {
+    width: 600, height: Math.round(600 * RATIO), size: 'stretch',
+    minWidth: minW(f), maxWidth: 2000, minHeight: 200, maxHeight: 3000,
+    showCover: true, usePortrait: true, mobileScrollSupport: false,
+    maxShadowOpacity: small ? 0.3 : 0.45, flippingTime: small ? 600 : 750,
+    drawShadow: true, startPage: 0, swipeDistance: 20, useMouseEvents: !tap
+  });
+  pf.loadFromHTML(book.querySelectorAll('.page'));
+  book.style.minWidth = '0';
+  landscape = pf.getOrientation() === 'landscape';
+  pf.on('flip', e => { cur = e.data; update(); hint.style.opacity = 0; shade.classList.add('off'); });
+  pf.on('changeOrientation', e => { landscape = e.data === 'landscape'; update(); });
+  pf.on('changeState', e => {
+    if (e.data === 'flipping') shift(target(intent));
+    if (e.data === 'read') {
+      shift();
+      if (queued) { const d = queued; queued = 0; requestAnimationFrame(() => step(d)); }
+    }
+  });
+  book.addEventListener('pointerdown', e => { const r = book.getBoundingClientRect(); intent = e.clientX > r.left + r.width / 2 ? 1 : -1; }, true);
+  const s = saved && saved.cur | 0;
+  if (s > 0 && s < N) { pf.turnToPage(s); cur = s; }
+  update();
+  // 開場：闔起的冊子放到桌上
+  requestAnimationFrame(() => {
+    frame.classList.remove('still');
+    $('drop').classList.add('in');
+    if (cur === 0) shade.classList.add('in'); else { $('drop').style.animation = 'none'; shade.classList.add('off'); }
+    if (cur === 0) {
+      setTimeout(() => { if (cur === 0) hint.style.opacity = 1; }, 1300);
+      setTimeout(() => { hint.style.opacity = 0; }, 6000);
+    }
+  });
+  new ResizeObserver(() => requestAnimationFrame(layout)).observe(stage);
+}
+
+$('prev').onclick = () => step(-1);
+$('next').onclick = () => step(1);
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  if (e.key === 'Home') go(0);
+  if (e.key === 'End') go(N - 1);
+});
+stage.addEventListener('click', e => {
+  if (!tap || !pf || e.target.closest('button')) return;
+  const r = stage.getBoundingClientRect(), dir = e.clientX < r.left + r.width / 2 ? -1 : 1;
+  const z = $(dir < 0 ? 'zl' : 'zr'); z.classList.remove('flash'); void z.offsetWidth; z.classList.add('flash');
+  step(dir);
+});
+
+if (!window.St) {
+  hint.textContent = '翻頁元件無法載入，請重新整理頁面。'; hint.style.opacity = 1; $('drop').classList.add('in');
+} else {
+  const imgs = [...book.querySelectorAll('.page img')];
+  if (small) imgs.forEach(im => im.src = im.getAttribute('src').replace('pages/', 'pages/m/'));
+  const ready = Promise.all(imgs.map(im => im.decode ? im.decode().catch(() => {}) : 0));
+  const h = window.claude?.hot;
+  const boot = d => ready.then(() => start(d));
+  h?.ready ? h.ready(boot) : boot(h?.data ?? {});
+}
+}
+</script>
+</body>
+</html>
