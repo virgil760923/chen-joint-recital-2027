@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>聯合演奏會節目冊</title>
-<meta name="claude:search" content="中提琴與小提琴聯合演奏會的電子節目冊，像實體冊子一樣一頁一頁翻閱，開場時冊子放到桌上。電腦上以跨頁呈現、可拖曳頁角翻頁；手機上單頁呈現，點畫面左右兩側翻頁。深炭黑背景，頁面為印刷版節目冊原稿。也可稱為翻頁電子書、flipbook、線上節目單。">
+<meta name="claude:search" content="中提琴與小提琴聯合演奏會的電子節目冊，像實體冊子一樣一頁一頁翻閱。電腦上以跨頁呈現、可拖曳頁角翻頁；手機上單頁呈現，點畫面左右兩側翻頁。深炭黑背景，頁面為印刷版節目冊原稿。也可稱為翻頁電子書、flipbook、線上節目單。">
 <style>
 :root{color-scheme:dark;--night:#111213;--ivory:#EEE8DF;--copper:#C0905F;--sub:#A9A39A}
 *{box-sizing:border-box;min-width:0}
@@ -37,13 +37,8 @@ body.wide .stage{padding-inline:60px}
 body.tap .book{touch-action:manipulation}
 .page{background:#fff;overflow:hidden;will-change:transform}
 .page img{width:100%;height:100%;display:block;object-fit:cover;user-select:none;-webkit-user-drag:none;pointer-events:none}
-.drop{opacity:0;transform-origin:50% 100%}
-.drop.in{opacity:1;animation:place 1.35s cubic-bezier(.22,.9,.24,1) both}
-@keyframes place{0%{opacity:0;transform:perspective(1400px) translate3d(0,-14%,0) rotateX(-28deg) rotateZ(-6deg) scale(.9)}40%{opacity:1}72%{transform:perspective(1400px) translate3d(0,1%,0) rotateX(3deg) rotateZ(.5deg) scale(1)}86%{transform:perspective(1400px) translate3d(0,-.4%,0) rotateX(-1deg) rotateZ(0) scale(1)}100%{transform:none}}
-.shade{position:absolute;left:50%;bottom:-3.5%;height:7%;transform:translateX(-50%);background:radial-gradient(closest-side,#000c,#0000);opacity:0;pointer-events:none;transition:opacity .6s}
-.shade.in{animation:shade 1.35s cubic-bezier(.22,.9,.24,1) both}
-@keyframes shade{0%{opacity:0;transform:translateX(-50%) scale(.35)}70%{opacity:.75;transform:translateX(-50%) scale(1.04)}100%{opacity:.6;transform:translateX(-50%) scale(1)}}
-.shade.off{animation:none;opacity:0}
+/* 翻頁元件建立好之前先不顯示，避免頁面疊在一起閃一下 */
+.seat:not(.on){visibility:hidden}
 .side{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;display:none;place-items:center;border-radius:6px;color:var(--ivory);opacity:.7}
 body.wide .side{display:grid}
 .side:hover{opacity:1;background:#ffffff14}
@@ -59,7 +54,7 @@ body.wide .side{display:grid}
 </style>
 <main class="stage" id="stage">
  <button class="side l" id="prev" aria-label="上一頁" title="上一頁"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
- <div class="seat" id="seat"><div class="shade" id="shade"></div><div class="drop" id="drop"><div class="frame still" id="frame"><div class="book" id="book">
+ <div class="seat" id="seat"><div class="frame still" id="frame"><div class="book" id="book">
   <div class="page"><img src="pages/p1.jpg" alt="封面：VIOLA &amp; VIOLIN，Joint Recital。陳品辰（中提琴）、陳品聿（小提琴）。2027.1.7 THU. 19:00 開演，新竹高中 演藝廳。"></div>
   <div class="page"><img src="pages/p2.jpg" alt="封面背面，空白頁。"></div>
   <div class="page"><img src="pages/p3.jpg" alt="演出資訊：VIOLA &amp; VIOLIN，Joint Recital。2027.1.7（四）THU.，18:30 入場，19:00 開演，新竹高中 演藝廳。上方為兩人合照。"></div>
@@ -68,7 +63,7 @@ body.wide .side{display:grid}
   <div class="page"><img src="pages/p6.jpg" alt="陳品辰與中提琴的照片。"></div>
   <div class="page"><img src="pages/p7.jpg" alt="Viola 中提琴，陳品辰。PROGRAM：I. J. S. Bach，Cello Suite No. 6, BWV 1012；II. F. A. Hoffmeister，Étude No. 1 for Viola；III. W. Walton，Viola Concerto（I. Andante comodo）；IV. Y. Bowen，Viola Sonata No. 1 in C minor, Op. 18（I. Allegro moderato）。"></div>
   <div class="page"><img src="pages/p8.jpg" alt="封底：Joint Recital。2027.1.7 THU.，18:30 入場，19:00 開演，新竹高中 演藝廳。"></div>
- </div></div></div></div>
+ </div></div></div>
  <div class="zone l" id="zl"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div><div class="zone r" id="zr"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
  <button class="side r" id="next" aria-label="下一頁" title="下一頁"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
  <p class="hint" id="hint">拖曳頁角或點按頁面翻頁</p>
@@ -79,7 +74,7 @@ body.wide .side{display:grid}
 {
 const N = 8, RATIO = 260 / 190;            // 頁面高寬比（16 開 190×260 mm）
 const $ = id => document.getElementById(id);
-const stage = $('stage'), seat = $('seat'), frame = $('frame'), book = $('book'), hint = $('hint'), shade = $('shade');
+const stage = $('stage'), seat = $('seat'), frame = $('frame'), book = $('book'), hint = $('hint');
 let pf = null, landscape = true, cur = 0, intent = 1, queued = 0;
 const small = Math.min(innerWidth, screen.width || innerWidth) <= 700;
 // 觸控裝置：點畫面左半邊上一頁、右半邊下一頁
@@ -95,7 +90,6 @@ function fit() {
   const spread = tap ? innerWidth > innerHeight : true;
   const w = Math.floor(spread ? Math.min(aw, ah * 2 / RATIO) : Math.min(aw, ah / RATIO));
   frame.style.width = seat.style.width = w + 'px';
-  shade.style.width = Math.round((spread ? w / 2 : w) * .92) + 'px';
   // 冊子下方留白不夠時不顯示提示，避免蓋住頁面
   const free = (ah - (spread ? w / 2 : w) * RATIO) / 2 + parseFloat(cs.paddingBottom);
   hint.hidden = free < 40;
@@ -148,7 +142,7 @@ function start(saved) {
   pf.loadFromHTML(book.querySelectorAll('.page'));
   book.style.minWidth = '0';
   landscape = pf.getOrientation() === 'landscape';
-  pf.on('flip', e => { cur = e.data; update(); hint.style.opacity = 0; shade.classList.add('off'); });
+  pf.on('flip', e => { cur = e.data; update(); hint.style.opacity = 0; });
   pf.on('changeOrientation', e => { landscape = e.data === 'landscape'; update(); });
   pf.on('changeState', e => {
     if (e.data === 'flipping') shift(target(intent));
@@ -161,14 +155,13 @@ function start(saved) {
   const s = saved && saved.cur | 0;
   if (s > 0 && s < N) { pf.turnToPage(s); cur = s; }
   update();
-  // 開場：闔起的冊子放到桌上
+  // 直接顯示節目冊（不做開場動畫）
+  seat.classList.add('on');
   requestAnimationFrame(() => {
     frame.classList.remove('still');
-    $('drop').classList.add('in');
-    if (cur === 0) shade.classList.add('in'); else { $('drop').style.animation = 'none'; shade.classList.add('off'); }
     if (cur === 0) {
-      setTimeout(() => { if (cur === 0) hint.style.opacity = 1; }, 1300);
-      setTimeout(() => { hint.style.opacity = 0; }, 6000);
+      setTimeout(() => { if (cur === 0) hint.style.opacity = 1; }, 400);
+      setTimeout(() => { hint.style.opacity = 0; }, 5000);
     }
   });
   new ResizeObserver(() => requestAnimationFrame(layout)).observe(stage);
@@ -190,7 +183,7 @@ stage.addEventListener('click', e => {
 });
 
 if (!window.St) {
-  hint.textContent = '翻頁元件無法載入，請重新整理頁面。'; hint.style.opacity = 1; $('drop').classList.add('in');
+  hint.textContent = '翻頁元件無法載入，請重新整理頁面。'; hint.style.opacity = 1;
 } else {
   const imgs = [...book.querySelectorAll('.page img')];
   if (small) imgs.forEach(im => im.src = im.getAttribute('src').replace('pages/', 'pages/m/'));
